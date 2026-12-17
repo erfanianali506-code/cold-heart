@@ -1627,6 +1627,451 @@ favoriteNavStyle.textContent = `
 `;
 
 document.head.appendChild(favoriteNavStyle);
+        
+/* =====================================
+   COLD HEART - MY PLAYLIST SYSTEM
+===================================== */
+
+// استایل‌های My Playlist
+const playlistStyle = document.createElement("style");
+
+playlistStyle.textContent = `
+.playlist-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 38px;
+    margin: 8px 5px;
+    border: 1px solid #00aaff;
+    border-radius: 9px;
+    background: transparent;
+    color: #00c8ff;
+    font-size: 23px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.playlist-add-btn.is-added {
+    background: rgba(0,170,255,0.22);
+    color: white;
+    box-shadow: 0 0 12px #008cff;
+}
+
+.playlist-section {
+    width: min(900px,94%);
+    margin: 25px auto 35px;
+    padding: 22px;
+    border: 1px solid rgba(0,170,255,0.45);
+    border-radius: 15px;
+    background: linear-gradient(145deg,#050c16,#101c2b);
+    box-shadow: 0 0 18px rgba(0,170,255,0.15);
+    text-align: center;
+}
+
+.playlist-section h2 {
+    color: #00c8ff;
+}
+
+.playlist-section > p {
+    color: #9dcce8;
+    font-size: 13px;
+}
+
+.playlist-track-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid rgba(0,170,255,0.3);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.3);
+    text-align: right;
+}
+
+.playlist-track-info {
+    flex: 1;
+    color: #e5f5ff;
+}
+
+.playlist-track-info strong,
+.playlist-track-info small {
+    display: block;
+}
+
+.playlist-track-info small {
+    color: #8fc9e8;
+    margin-top: 5px;
+}
+
+.playlist-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.playlist-actions button {
+    border: 1px solid #00aaff;
+    border-radius: 7px;
+    padding: 7px 10px;
+    color: #00c8ff;
+    background: transparent;
+    cursor: pointer;
+}
+
+.playlist-actions button:hover {
+    background: #00aaff;
+    color: black;
+}
+
+.empty-playlist {
+    color: #91b9d0;
+    padding: 15px;
+}
+
+#playlistNavButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    margin: 4px;
+    border: 1px solid #00aaff;
+    border-radius: 20px;
+    color: #00c8ff;
+    background: rgba(0,170,255,0.08);
+    font-size: 12px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+#playlistNavButton:hover {
+    background: #00aaff;
+    color: #000;
+    box-shadow: 0 0 12px #00aaff;
+}
+
+@media(max-width:600px) {
+    .playlist-section {
+        padding: 15px 10px;
+    }
+
+    .playlist-track-item {
+        flex-wrap: wrap;
+    }
+
+    .playlist-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    #playlistNavButton {
+        padding: 6px 9px;
+        font-size: 10px;
+        margin: 2px;
+    }
+}
+`;
+
+document.head.appendChild(playlistStyle);
+
+
+// ساخت بخش My Playlist
+const playlistSection = document.createElement("section");
+
+playlistSection.className = "playlist-section";
+playlistSection.id = "myPlaylistSection";
+
+playlistSection.innerHTML = `
+    <h2 data-fa="فهرست پخش من"
+        data-en="MY PLAYLIST">
+        MY PLAYLIST
+    </h2>
+
+    <p data-fa="آهنگ‌هایی که به فهرست پخش خود اضافه کرده‌ای"
+       data-en="TRACKS YOU ADDED TO YOUR PLAYLIST">
+       TRACKS YOU ADDED TO YOUR PLAYLIST
+    </p>
+
+    <div id="myPlaylistList"></div>
+`;
+
+favoritesSection.insertAdjacentElement(
+    "afterend",
+    playlistSection
+);
+
+
+// دکمه My Playlist در منوی بالا
+const playlistNavButton = document.createElement("a");
+
+playlistNavButton.href = "#myPlaylistSection";
+playlistNavButton.id = "playlistNavButton";
+
+playlistNavButton.setAttribute(
+    "data-fa",
+    "＋ فهرست پخش"
+);
+
+playlistNavButton.setAttribute(
+    "data-en",
+    "＋ My Playlist"
+);
+
+playlistNavButton.textContent = "＋ My Playlist";
+
+document.querySelector("nav").appendChild(playlistNavButton);
+
+
+// ذخیره فهرست پخش
+const playlistStorageKey = "coldHeartPersonalPlaylist";
+
+function getPlaylistTracks() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(playlistStorageKey) || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+
+    } catch(error) {
+        return [];
+    }
+}
+
+function savePlaylistTracks(ids) {
+    localStorage.setItem(
+        playlistStorageKey,
+        JSON.stringify(ids)
+    );
+}
+
+
+// دکمه افزودن کنار هر آهنگ
+allSongCards.forEach(function(card) {
+
+    const playButton = card.querySelector(".play-btn");
+
+    if (!playButton) return;
+
+    const addButton = document.createElement("button");
+
+    addButton.type = "button";
+    addButton.className = "playlist-add-btn";
+    addButton.textContent = "＋";
+    addButton.title = "Add to My Playlist";
+
+    playButton.insertAdjacentElement(
+        "beforebegin",
+        addButton
+    );
+});
+
+
+// به‌روزرسانی دکمه‌ها
+function updatePlaylistButtons() {
+
+    const savedIds = getPlaylistTracks();
+
+    document.querySelectorAll(".song-card").forEach(function(card) {
+
+        const button = card.querySelector(".playlist-add-btn");
+
+        if (!button) return;
+
+        const added = savedIds.includes(card.dataset.trackId);
+
+        button.classList.toggle("is-added", added);
+
+        button.textContent = added ? "✓" : "＋";
+
+        button.title = added
+            ? "Remove from My Playlist"
+            : "Add to My Playlist";
+    });
+
+    renderMyPlaylist();
+}
+
+
+// نمایش آهنگ‌های فهرست پخش
+function renderMyPlaylist() {
+
+    const list = document.getElementById("myPlaylistList");
+
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    const savedIds = getPlaylistTracks();
+
+    if (savedIds.length === 0) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-playlist";
+
+        empty.textContent = currentLanguage === "fa"
+            ? "هنوز آهنگی به فهرست پخش اضافه نکرده‌ای."
+            : "Your playlist is empty.";
+
+        list.appendChild(empty);
+
+        return;
+    }
+
+    savedIds.forEach(function(trackId) {
+
+        const card = document.querySelector(
+            '.song-card[data-track-id="' + trackId + '"]'
+        );
+
+        if (!card) return;
+
+        const item = document.createElement("div");
+
+        item.className = "playlist-track-item";
+
+        const info = document.createElement("div");
+
+        info.className = "playlist-track-info";
+
+        const title = document.createElement("strong");
+
+        title.textContent = card.querySelector("h3").textContent;
+
+        const artist = document.createElement("small");
+
+        const artistElement = card.querySelector(".artist-name");
+
+        artist.textContent = artistElement
+            ? artistElement.textContent
+            : "";
+
+        info.appendChild(title);
+        info.appendChild(artist);
+
+        const actions = document.createElement("div");
+
+        actions.className = "playlist-actions";
+
+        const playButton = document.createElement("button");
+
+        playButton.type = "button";
+        playButton.dataset.playlistPlay = trackId;
+
+        playButton.textContent = currentLanguage === "fa"
+            ? "▶ پخش"
+            : "▶ PLAY";
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.dataset.playlistRemove = trackId;
+
+        removeButton.textContent = currentLanguage === "fa"
+            ? "حذف"
+            : "REMOVE";
+
+        actions.appendChild(playButton);
+        actions.appendChild(removeButton);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+
+        list.appendChild(item);
+    });
+}
+
+
+// مدیریت کلیک‌های Playlist
+document.addEventListener("click", function(event) {
+
+    // افزودن یا حذف آهنگ از فهرست
+    const addButton = event.target.closest(".playlist-add-btn");
+
+    if (addButton) {
+
+        const card = addButton.closest(".song-card");
+
+        if (!card) return;
+
+        const trackId = card.dataset.trackId;
+
+        let savedIds = getPlaylistTracks();
+
+        if (savedIds.includes(trackId)) {
+
+            savedIds = savedIds.filter(function(id) {
+                return id !== trackId;
+            });
+
+        } else {
+
+            savedIds.push(trackId);
+        }
+
+        savePlaylistTracks(savedIds);
+
+        updatePlaylistButtons();
+
+        return;
+    }
+
+
+    // حذف از My Playlist
+    const removeButton = event.target.closest("[data-playlist-remove]");
+
+    if (removeButton) {
+
+        const trackId = removeButton.dataset.playlistRemove;
+
+        const savedIds = getPlaylistTracks().filter(function(id) {
+            return id !== trackId;
+        });
+
+        savePlaylistTracks(savedIds);
+
+        updatePlaylistButtons();
+
+        return;
+    }
+
+
+    // پخش آهنگ از My Playlist
+    const playButton = event.target.closest("[data-playlist-play]");
+
+    if (playButton) {
+
+        const trackId = playButton.dataset.playlistPlay;
+
+        const card = document.querySelector(
+            '.song-card[data-track-id="' + trackId + '"]'
+        );
+
+        if (card) {
+
+            card.style.display = "flex";
+
+            card.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            const originalPlayButton = card.querySelector(".play-btn");
+
+            if (originalPlayButton) {
+                playTrack(originalPlayButton);
+            }
+        }
+    }
+
+});
+
+
+// نمایش اولیه
+updatePlaylistButtons();
+
     </script>
 
     <!-- CREATOR FOOTER -->
