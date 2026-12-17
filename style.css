@@ -1757,3 +1757,70 @@ body::after {
         width: 100%;
     }
 }
+
+/* COLD HEART - COMPACT MOBILE LANGUAGE SCREEN */
+
+@media screen and (max-width: 600px) {
+
+    .language-screen {
+        min-height: auto;
+        padding: 25px 14px 30px;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .language-screen h1 {
+        font-size: 29px;
+        line-height: 1.15;
+        letter-spacing: 4px;
+        margin: 10px 0 25px;
+    }
+
+    .language-screen h2 {
+        font-size: 18px;
+        margin: 10px 0 30px;
+    }
+
+    .language-screen p {
+        font-size: 13px;
+        letter-spacing: 2px;
+        margin: 10px 0 18px;
+    }
+
+    .language-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin: 12px auto;
+    }
+
+    .language-buttons button {
+        min-width: 105px;
+        padding: 10px 17px;
+        font-size: 13px;
+        border-radius: 11px;
+    }
+}
+
+@media screen and (max-width: 380px) {
+
+    .language-screen h1 {
+        font-size: 25px;
+        margin-bottom: 20px;
+    }
+
+    .language-screen h2 {
+        font-size: 16px;
+        margin-bottom: 22px;
+    }
+
+    .language-screen p {
+        font-size: 11px;
+    }
+
+    .language-buttons button {
+        min-width: 95px;
+        padding: 9px 13px;
+    }
+}
