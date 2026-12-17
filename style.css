@@ -1437,3 +1437,323 @@ body::after {
         animation: none;
     }
 }
+/* =========================================
+   COLD HEART - MOBILE RESPONSIVE REFINEMENT
+   ========================================= */
+
+@media screen and (max-width: 600px) {
+
+    html, body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: clamp(25px, 7vw, 34px);
+        line-height: 1.2;
+        letter-spacing: 3px;
+        margin: 32px 12px 12px;
+    }
+
+    h2 {
+        font-size: 20px;
+        line-height: 1.35;
+    }
+
+    h3 {
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    p {
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    section {
+        padding: 22px 12px;
+        margin-top: 18px;
+        margin-bottom: 18px;
+    }
+
+    /* Navigation */
+    nav {
+        width: 100%;
+        gap: 8px 16px;
+        padding: 12px 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 11px;
+        letter-spacing: 1px;
+        padding: 4px 0;
+    }
+
+    /* Language screen */
+    .language-screen {
+        padding: 20px 14px;
+        gap: 12px;
+    }
+
+    .language-screen h1 {
+        font-size: clamp(27px, 8vw, 36px);
+        letter-spacing: 4px;
+        margin: 0 0 8px;
+    }
+
+    .language-screen h2 {
+        font-size: 19px;
+        line-height: 1.5;
+        margin: 8px 0;
+    }
+
+    .language-screen p {
+        font-size: 13px;
+        letter-spacing: 2px;
+        margin: 8px 0;
+    }
+
+    .language-buttons {
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .language-buttons button {
+        padding: 9px 17px;
+        font-size: 13px;
+    }
+
+    /* Search */
+    .site-search {
+        width: calc(100% - 28px);
+        max-width: 100%;
+        margin: 22px auto;
+        padding: 18px 14px;
+        border-radius: 18px;
+    }
+
+    .site-search h2 {
+        font-size: 20px;
+        margin: 8px 0 12px;
+    }
+
+    .search-box {
+        width: 100%;
+        min-height: 48px;
+        margin: 12px 0;
+    }
+
+    #siteSearchInput {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 12px 38px 12px 12px;
+    }
+
+    /* Main sections */
+    .featured,
+    .contact,
+    .releases,
+    .gallery,
+    .comments {
+        width: calc(100% - 28px);
+        max-width: 100%;
+        margin: 20px auto;
+        padding: 16px 13px;
+        border-radius: 16px;
+    }
+
+    .featured img {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    /* Song cards */
+    .song-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .song-card {
+        width: min(100%, 320px);
+        max-width: 100%;
+        margin: 0 auto 14px;
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .song-card h3 {
+        font-size: 15px;
+        margin: 8px 0;
+    }
+
+    .song-card p,
+    .song-card .artist-name {
+        font-size: 12px;
+    }
+
+    .track-cover {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .track-cover img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 230px;
+        object-fit: cover;
+    }
+
+    /* Buttons */
+    .play-btn,
+    .download-btn,
+    .see-more-tracks-btn,
+    .show-more-btn,
+    .explore-btn,
+    .contact-form button,
+    .comment-btn,
+    #showCommentsBtn {
+        font-size: 12px;
+        padding: 9px 13px;
+        max-width: 100%;
+    }
+
+    /* Gallery */
+    .gallery-container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        width: 100%;
+    }
+
+    .gallery-item {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    .gallery-item img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Contact and comments */
+    .contact-form,
+    .comments {
+        box-sizing: border-box;
+    }
+
+    .contact-form textarea,
+    .comments input,
+    .comments textarea,
+    .comments form,
+    .contact-form input,
+    .contact-form button {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 13px;
+    }
+
+    .comments textarea,
+    .contact-form textarea {
+        min-height: 90px;
+    }
+
+    .comment-item {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    /* Player and footer */
+    .cold-player {
+        width: calc(100% - 20px);
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    footer,
+    .site-footer {
+        padding: 20px 12px;
+        margin-top: 25px;
+    }
+
+    .site-footer h3,
+    footer h3 {
+        font-size: 17px;
+    }
+
+    .site-footer p,
+    footer p {
+        font-size: 11px;
+    }
+
+    .floating-icons {
+        max-width: 100%;
+        pointer-events: none;
+    }
+
+    .welcome-message {
+        max-width: 85%;
+        font-size: 15px;
+    }
+
+    .song-card:hover,
+    .gallery-item:hover,
+    .gallery:hover {
+        transform: none;
+    }
+}
+
+@media screen and (max-width: 380px) {
+
+    nav {
+        gap: 7px 11px;
+    }
+
+    nav a {
+        font-size: 10px;
+    }
+
+    .language-screen h1 {
+        font-size: 26px;
+        letter-spacing: 3px;
+    }
+
+    .language-screen h2 {
+        font-size: 17px;
+    }
+
+    .site-search h2 {
+        font-size: 17px;
+    }
+
+    .gallery-container {
+        gap: 7px;
+    }
+
+    .song-card {
+        width: 100%;
+    }
+}
