@@ -1345,7 +1345,288 @@ siteSearchInput.addEventListener("keydown", function(event) {
         }, 2000);
     }
 });
+/* =====================================
+   COLD HEART - PERSONAL BOOKMARK SYSTEM
+===================================== */
 
+// ساخت استایل‌ها
+const bookmarkStyle = document.createElement("style");
+
+bookmarkStyle.textContent = `
+.bookmark-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 38px;
+    margin: 8px 5px;
+    border: 1px solid #00aaff;
+    border-radius: 9px;
+    background: transparent;
+    color: #00c8ff;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.bookmark-btn.is-bookmarked {
+    color: white;
+    background: rgba(0,170,255,0.22);
+    box-shadow: 0 0 12px #008cff;
+}
+
+.favorites-section {
+    width: min(900px,94%);
+    margin: 35px auto;
+    padding: 22px;
+    border: 1px solid rgba(0,170,255,0.45);
+    border-radius: 15px;
+    background: linear-gradient(145deg,#050c16,#101c2b);
+    box-shadow: 0 0 18px rgba(0,170,255,0.15);
+    text-align: center;
+}
+
+.favorites-section h2 {
+    color: #00c8ff;
+}
+
+.favorites-section > p {
+    color: #9dcce8;
+    font-size: 13px;
+}
+
+.favorite-track-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid rgba(0,170,255,0.3);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.3);
+    text-align: right;
+}
+
+.favorite-track-info {
+    flex: 1;
+    color: #e5f5ff;
+}
+
+.favorite-track-info strong,
+.favorite-track-info small {
+    display: block;
+}
+
+.favorite-track-info small {
+    color: #8fc9e8;
+    margin-top: 5px;
+}
+
+.favorite-track-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.favorite-track-actions button {
+    border: 1px solid #00aaff;
+    border-radius: 7px;
+    padding: 7px 10px;
+    color: #00c8ff;
+    background: transparent;
+    cursor: pointer;
+}
+
+.favorite-track-actions button:hover {
+    background: #00aaff;
+    color: black;
+}
+
+.empty-favorites {
+    color: #91b9d0;
+    padding: 15px;
+}
+
+@media(max-width:600px) {
+    .favorites-section {
+        padding: 15px 10px;
+    }
+
+    .favorite-track-item {
+        flex-wrap: wrap;
+    }
+
+    .favorite-track-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+`;
+
+document.head.appendChild(bookmarkStyle);
+
+
+// ساخت بخش آهنگ‌های نشان‌گذاری‌شده
+const favoritesSection = document.createElement("section");
+
+favoritesSection.className = "favorites-section";
+favoritesSection.id = "favoritesSection";
+
+favoritesSection.innerHTML = `
+    <h2 data-fa="ترک‌های نشان‌شده من"
+        data-en="MY FAVORITE TRACKS">
+        MY FAVORITE TRACKS
+    </h2>
+
+    <p data-fa="آهنگ‌هایی که نشان‌گذاری کرده‌ای"
+       data-en="TRACKS YOU HAVE BOOKMARKED">
+       TRACKS YOU HAVE BOOKMARKED
+    </p>
+
+    <div id="favoriteTracksList"></div>
+`;
+
+document.getElementById("seeMoreTracksBtn")
+    .insertAdjacentElement("afterend", favoritesSection);
+
+
+// ذخیره شناسه ترک‌ها
+const bookmarkStorageKey = "coldHeartPersonalBookmarks";
+
+function getBookmarkedTracks() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(bookmarkStorageKey) || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+
+    } catch(error) {
+        return [];
+    }
+}
+
+function saveBookmarkedTracks(ids) {
+    localStorage.setItem(
+        bookmarkStorageKey,
+        JSON.stringify(ids)
+    );
+}
+
+
+// افزودن دکمه نشان‌گذاری کنار هر ترک
+const allSongCards = document.querySelectorAll(".song-card");
+
+allSongCards.forEach(function(card,index) {
+
+    const trackId = "track" + String(index + 1).padStart(2,"0");
+
+    card.dataset.trackId = trackId;
+
+    const playButton = card.querySelector(".play-btn");
+
+    if (!playButton) return;
+
+    const bookmarkButton = document.createElement("button");
+
+    bookmarkButton.type = "button";
+    bookmarkButton.className = "bookmark-btn";
+    bookmarkButton.textContent = "☆";
+    bookmarkButton.title = "Bookmark track";
+
+    playButton.insertAdjacentElement(
+        "beforebegin",
+        bookmarkButton
+    );
+});
+
+
+// به‌روزرسانی علامت‌ها
+function updateFavoriteButtons() {
+
+    const savedIds = getBookmarkedTracks();
+
+    document.querySelectorAll(".song-card").forEach(function(card) {
+
+        const button = card.querySelector(".bookmark-btn");
+
+        if (!button) return;
+
+        const saved = savedIds.includes(card.dataset.trackId);
+
+        button.classList.toggle("is-bookmarked",saved);
+
+        button.textContent = saved ? "★" : "☆";
+
+        button.title = saved
+            ? "Remove bookmark"
+            : "Bookmark track";
+    });
+
+    renderFavoriteTracks();
+}
+/* FAVOURITE TRACK - NAVIGATION BUTTON */
+
+const favoriteNavButton = document.createElement("a");
+
+favoriteNavButton.href = "#favoritesSection";
+favoriteNavButton.id = "favoriteNavButton";
+
+favoriteNavButton.innerHTML = "★ Favourite Track";
+
+favoriteNavButton.setAttribute(
+    "data-fa",
+    "★ ترک‌های منتخب"
+);
+
+favoriteNavButton.setAttribute(
+    "data-en",
+    "★ Favourite Track"
+);
+
+document.querySelector("nav").appendChild(favoriteNavButton);
+
+
+// DESIGN
+const favoriteNavStyle = document.createElement("style");
+
+favoriteNavStyle.textContent = `
+#favoriteNavButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 13px;
+    margin: 4px;
+
+    border: 1px solid #00aaff;
+    border-radius: 20px;
+
+    color: #00c8ff;
+    background: rgba(0,170,255,0.08);
+
+    font-size: 12px;
+    text-decoration: none;
+
+    transition: 0.3s;
+}
+
+#favoriteNavButton:hover {
+    background: #00aaff;
+    color: #000;
+    box-shadow: 0 0 12px #00aaff;
+}
+
+@media(max-width:600px) {
+    #favoriteNavButton {
+        padding: 6px 9px;
+        font-size: 10px;
+        margin: 2px;
+    }
+}
+`;
+
+document.head.appendChild(favoriteNavStyle);
     </script>
 
     <!-- CREATOR FOOTER -->
