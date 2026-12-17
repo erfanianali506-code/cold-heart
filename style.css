@@ -1824,3 +1824,41 @@ body::after {
         padding: 9px 13px;
     }
 }
+/* COLD HEART - GLOBAL BUTTON SPACING */
+
+button,
+.explore-btn,
+.download-btn,
+#favoriteNavButton,
+#playlistNavButton {
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 10px 17px;
+    margin: 7px 5px;
+    border-radius: 9px;
+    line-height: 1.5;
+}
+
+/* BUTTON GROUP SPACING */
+
+.song-card button,
+.song-card a {
+    margin: 7px 5px;
+}
+
+/* BETTER MOBILE BUTTONS */
+
+@media (max-width: 600px) {
+    button,
+    .explore-btn,
+    .download-btn {
+        min-height: 44px;
+        padding: 10px 14px;
+        margin: 6px 4px;
+    }
+
+    .song-card button,
+    .song-card a {
+        margin: 6px 4px;
+    }
+}
