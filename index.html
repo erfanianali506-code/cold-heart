@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -887,88 +886,14 @@
         </span>
     </footer>
 
-    <!-- SUPABASE -->
+<script>
+    // COMMENTS ELEMENTS
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- CUSTOM NEON CURSOR -->
-<div id="customCursor"></div>
-<div id="cursorTrail"></div>
-<!-- LYRICS POPUP -->
-
-<div id="lyricsPopup" class="lyrics-popup">
-
-    <div class="lyrics-popup-content">
-
-        <button id="closeLyricsBtn">✕</button>
-
-        <h2>♪ COLD HEART LYRICS</h2>
-
-        <h3 id="lyricsSongTitle">SONG TITLE</h3>
-
-        <div id="lyricsText">
-            Select a song to view its lyrics.
-        </div>
-
-    </div>
-
-</div>
-    <script>
-    // LANGUAGE
-
-    let currentLanguage = "en";
-
-    const languageScreen = document.getElementById("languageScreen");
-
-    function changeLanguage(language) {
-        currentLanguage = language;
-
-        document.documentElement.lang = language;
-        document.documentElement.dir =
-            language === "fa" ? "rtl" : "ltr";
-
-        document.querySelectorAll("[data-fa]").forEach(function(element) {
-            const text = language === "fa"
-                ? element.getAttribute("data-fa")
-                : element.getAttribute("data-en");
-
-            if (text !== null) {
-                element.textContent = text;
-            }
-        });
-
-        document.querySelectorAll("[data-fa-placeholder]").forEach(function(element) {
-            element.placeholder = language === "fa"
-                ? element.getAttribute("data-fa-placeholder")
-                : element.getAttribute("data-en-placeholder");
-        });
-
-        updateToggleButtons();
-        updatePlayerButton();
-        loadComments();
-    }
-
-    document.querySelectorAll("[data-language]").forEach(function(button) {
-        button.addEventListener("click", function() {
-            changeLanguage(button.getAttribute("data-language"));
-            languageScreen.style.display = "none";
-        });
-    });
-
-
-    // SUPABASE CONNECTION
-
-    const supabaseClient = supabase.createClient(
-        "https://ydugtynimqppprvlfnua.supabase.co",
-        "sb_publishable_oTF24QrnAK8vsSy60_76EQ_mnpvXXbn"
-    );
-
-    const commentName = document.getElementById("commentName");
-    const commentInput = document.getElementById("commentInput");
-    const commentButton = document.querySelector(".comment-btn");
-    const commentList = document.getElementById("commentList");
-    const showCommentsBtn = document.getElementById("showCommentsBtn");
-
-
+const commentName = document.getElementById("commentName");
+const commentInput = document.getElementById("commentInput");
+const commentButton = document.querySelector(".comment-btn");
+const commentList = document.getElementById("commentList");
+const showCommentsBtn = document.getElementById("showCommentsBtn");
     // COMMENTS VISIBILITY
 
     showCommentsBtn.addEventListener("click", function() {
@@ -979,78 +904,104 @@
     });
 
 
-    // POST COMMENT
 
-    commentButton.addEventListener("click", async function() {
-        const name = commentName.value.trim();
-        const content = commentInput.value.trim();
 
-        if (!name || !content) {
-            alert(currentLanguage === "fa"
-                ? "لطفاً نام و نظر خود را وارد کنید!"
-                : "PLEASE ENTER YOUR NAME AND COMMENT!");
-            return;
-        }
+// POST COMMENT
 
-        const { error } = await supabaseClient
-            .from("COMMENTS")
-            .insert([{ display_name: name, content: content }]);
+commentButton.addEventListener("click", function() {
 
-        if (error) {
-            console.error(error);
+    const name = commentName.value.trim();
+    const content = commentInput.value.trim();
 
-            alert(currentLanguage === "fa"
-                ? "نظر شما ثبت نشد!"
-                : "COMMENT COULD NOT BE POSTED!");
-            return;
-        }
-
+    if (!name || !content) {
         alert(currentLanguage === "fa"
-            ? "نظر شما ثبت شد!"
-            : "COMMENT POSTED!");
+            ? "لطفاً نام و نظر خود را وارد کنید!"
+            : "PLEASE ENTER YOUR NAME AND COMMENT!");
+        return;
+    }
 
-        commentName.value = "";
-        commentInput.value = "";
+    const form = document.createElement("form");
 
-        loadComments();
-    });
+    form.method = "POST";
+    form.action = "https://script.google.com/macros/s/AKfycbx_F3Yry3KmQC68qHnHi_v0ST9zNzPe9cE1uQ0fJU1pMeIUtjHjACn3-Lyo3QY0bQch/exec";
+    form.target = "commentSubmitFrame";
 
+    const nameInput = document.createElement("input");
+    nameInput.name = "name";
+    nameInput.value = name;
 
-    // LOAD COMMENTS
+    const contentInput = document.createElement("input");
+    contentInput.name = "content";
+    contentInput.value = content;
 
-    async function loadComments() {
-        const { data, error } = await supabaseClient
-            .from("COMMENTS")
-            .select("*")
-            .order("created_at", { ascending: false });
+    form.appendChild(nameInput);
+    form.appendChild(contentInput);
 
-        if (error) {
-            console.error("COMMENTS ERROR:", error);
-            return;
-        }
+    let frame = document.getElementById("commentSubmitFrame");
 
+    if (!frame) {
+        frame = document.createElement("iframe");
+        frame.name = "commentSubmitFrame";
+        frame.id = "commentSubmitFrame";
+        frame.style.display = "none";
+        document.body.appendChild(frame);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    commentName.value = "";
+    commentInput.value = "";
+
+    alert(currentLanguage === "fa"
+        ? "درخواست ارسال شد!"
+        : "COMMENT SUBMISSION SENT!");
+
+});
+
+// LOAD COMMENTS
+
+function loadComments() {
+    const script = document.createElement("script");
+    const callbackName = "coldHeartCommentsCallback";
+
+    window[callbackName] = function(data) {
         commentList.innerHTML = "";
 
-        data.forEach(function(comment) {
+        [...data].reverse().forEach(function(comment) {
             const item = document.createElement("div");
             item.className = "comment-item";
 
             const message = document.createElement("p");
-            message.textContent =
-                comment.display_name + ": " + comment.content;
+            message.textContent = comment.name + ": " + comment.content;
 
             const date = document.createElement("small");
-            date.textContent = new Date(comment.created_at)
+            date.textContent = new Date(comment.date)
                 .toLocaleString(currentLanguage === "fa" ? "fa-IR" : "en-GB");
 
             item.appendChild(message);
             item.appendChild(date);
             commentList.appendChild(item);
         });
-    }
 
+        delete window[callbackName];
+        script.remove();
+    };
 
-    // GALLERY SHOW MORE
+    script.src =
+        "https://script.google.com/macros/s/AKfycbx_F3Yry3KmQC68qHnHi_v0ST9zNzPe9cE1uQ0fJU1pMeIUtjHjACn3-Lyo3QY0bQch/exec?callback=" +
+        callbackName;
+
+    script.onerror = function() {
+        console.error("GOOGLE SHEETS COMMENTS ERROR");
+        delete window[callbackName];
+        script.remove();
+    };
+
+    document.body.appendChild(script);
+}
+
 
     document.getElementById("showMoreBtn").addEventListener("click", function() {
         const photos = document.querySelectorAll(".extra-photo");
