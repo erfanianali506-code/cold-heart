@@ -1187,16 +1187,27 @@ if (miniTrackName) {
     miniTrackName.textContent = playerTrackName.textContent;
 }
 setupVisualizer();
-        musicPlayer.play().catch(function(error) {
-            console.error("AUDIO ERROR:", error);
 
-            alert(currentLanguage === "fa"
-                ? "پخش آهنگ انجام نشد. نام و مسیر فایل MP3 را بررسی کن."
-                : "Could not play this track. Check the MP3 file name and path.");
+musicPlayer.play().catch(function(error) {
+    console.error("AUDIO ERROR:", error);
 
-            activePlayButton = null;
-            updatePlayerButton();
-        });
+    if (error.name === "NotAllowedError") {
+        console.warn("Playback was blocked by the browser.");
+        return;
+    }
+
+    if (error.name === "AbortError") {
+        console.warn("Playback was interrupted.");
+        return;
+    }
+
+    alert(currentLanguage === "fa"
+        ? "پخش آهنگ ممکن نیست. اتصال اینترنت یا فایل آهنگ را بررسی کن."
+        : "Could not play this track. Check your internet connection or audio file.");
+
+    activePlayButton = null;
+    updatePlayerButton();
+});
     }
 
 
