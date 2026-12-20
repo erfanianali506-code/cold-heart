@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://erfanianali506-code.github.io/cold-heart/sitemap.xml
