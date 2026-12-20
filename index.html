@@ -262,6 +262,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -2590,6 +2591,7 @@ window.addEventListener("load", hideLoadingScreen);
 
 // SAFETY FALLBACK
 setTimeout(hideLoadingScreen, 10000);
+
 // LIVE LYRICS SYSTEM
 
 const lyricsDisplay = document.getElementById("lyricsDisplay");
@@ -2597,32 +2599,45 @@ const lyricsDisplay = document.getElementById("lyricsDisplay");
 let currentLyrics = [];
 let activeLyricIndex = -1;
 
+// LOAD LYRICS
 function loadLyrics(lyrics) {
-    currentLyrics = lyrics;
+
+    if (!lyricsDisplay) return;
+
+    currentLyrics = Array.isArray(lyrics) ? lyrics : [];
     activeLyricIndex = -1;
 
     lyricsDisplay.innerHTML = "";
 
-    lyrics.forEach(function(line, index) {
+    currentLyrics.forEach(function(line) {
+
         const p = document.createElement("p");
 
         p.className = "lyric-line";
-        p.textContent = line.text;
-        p.dataset.time = line.time;
+        p.textContent = line.text || "";
+        p.dataset.time = Number(line.time) || 0;
 
         lyricsDisplay.appendChild(p);
+
     });
+
 }
 
+// UPDATE LIVE LYRICS
 function updateLyrics() {
+
+    if (!lyricsDisplay || !musicPlayer) return;
+
     const currentTime = musicPlayer.currentTime;
 
     let newIndex = -1;
 
     currentLyrics.forEach(function(line, index) {
-        if (currentTime >= line.time) {
+
+        if (currentTime >= Number(line.time)) {
             newIndex = index;
         }
+
     });
 
     if (newIndex === activeLyricIndex) return;
@@ -2632,18 +2647,25 @@ function updateLyrics() {
     const lines = lyricsDisplay.querySelectorAll(".lyric-line");
 
     lines.forEach(function(line, index) {
-        line.classList.toggle("active", index === activeLyricIndex);
+
+        line.classList.toggle(
+            "active",
+            index === activeLyricIndex
+        );
+
     });
 
     if (activeLyricIndex >= 0 && lines[activeLyricIndex]) {
+
         lines[activeLyricIndex].scrollIntoView({
             behavior: "smooth",
             block: "center"
         });
+
     }
+
 }
 
-musicPlayer.addEventListener("timeupdate", updateLyrics);
 const lyricsSefareshi = [
     { text: "ساعتا ثانیه‌وار رها تو قافیه‌ها" },
     { text: "امید به باقی راه واسه گوش تو ساقی ناب" },
@@ -3220,21 +3242,21 @@ const lyricsTrack4 = `
 .split(/\r?\n/)
 .filter(line => line.trim() !== "")
 .map(line => ({ text: line.trim() }));
-// LYRICS POPUP CONTROLS
+
+ // LYRICS POPUP CONTROLS
 
 const showLyricsBtn = document.getElementById("showLyricsBtn");
+const lyricsSection = document.querySelector(".lyrics-section");
 
 const allLyrics = {
-    "سفارشی": lyricsSefareshi,
-    "سپر": lyricsSeper,
-    "نمیبینمت": lyricsTrack3,
-    "بهت": lyricsTrack4
+    "Sefareshi": lyricsSefareshi,
+    "Separ": lyricsSeper,
+    "Nemibinamet": lyricsTrack3,
+    "Behet": lyricsTrack4
 };
 
 showLyricsBtn.addEventListener("click", function(e) {
     e.preventDefault();
-
-    const lyricsSection = document.querySelector(".lyrics-section");
 
     if (lyricsSection.style.display === "block") {
         lyricsSection.style.display = "none";
@@ -3246,25 +3268,32 @@ showLyricsBtn.addEventListener("click", function(e) {
         : null;
 
     if (!selectedCard) {
-        lyricsDisplay.textContent = "Please select a track first.";
+        lyricsDisplay.textContent = "اول یک آهنگ انتخاب کن.";
     } else {
-        const trackName = selectedCard.querySelector("h3").textContent;
+        const titleElement = selectedCard.querySelector("h3");
+        const trackName = titleElement
+            ? titleElement.textContent.trim()
+            : "";
 
+console.log("SELECTED TRACK:", trackName);
         const matchedSong = Object.keys(allLyrics).find(function(song) {
             return trackName.includes(song);
         });
 
         if (matchedSong && allLyrics[matchedSong]) {
             lyricsDisplay.textContent = allLyrics[matchedSong]
-                .map(line => line.text)
+                .map(function(line) {
+                    return typeof line === "string" ? line : line.text;
+                })
                 .join("\n");
         } else {
-            lyricsDisplay.textContent = "Lyrics not available yet.";
+            lyricsDisplay.textContent = "متن این آهنگ هنوز موجود نیست.";
         }
     }
 
     lyricsSection.style.display = "block";
 });
+
     
 
 
