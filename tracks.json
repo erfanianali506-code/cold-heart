@@ -1,0 +1,56 @@
+[
+    {
+        "id": "track01",
+        "title": "Sefareshi",
+        "artist": "Yas",
+        "src": "music/track01.mp3",
+        "cover": "covers/track01.jpg",
+        "mood": "hiphop",
+        "duration": 338
+    },
+    {
+        "id": "track02",
+        "title": "Separ",
+        "artist": "Yas x Reza Pishro",
+        "src": "music/track02.mp3",
+        "cover": "covers/track02.jpg",
+        "mood": "hiphop",
+        "duration": 434
+    },
+    {
+        "id": "track03",
+        "title": "Nemibinamet",
+        "artist": "Tiem & Sepehr Khalse",
+        "src": "music/track03.mp3",
+        "cover": "covers/track03.jpg",
+        "mood": "chill",
+        "duration": 288
+    },
+    {
+        "id": "track04",
+        "title": "Boht",
+        "artist": "Amir Tataloo",
+        "src": "music/track04.mp3",
+        "cover": "covers/track04.jpg",
+        "mood": "sad",
+        "duration": 440
+    },
+    {
+        "id": "track05",
+        "title": "Faze Asheghi 3",
+        "artist": "Damat Alo, Amir Tataloo & Mahdyar",
+        "src": "music/track05.mp3",
+        "cover": "covers/track05.jpg",
+        "mood": "sad",
+        "duration": 294
+    },
+    {
+        "id": "track06",
+        "title": "Akhare Paeiiz",
+        "artist": "Sorena",
+        "src": "music/track06.mp3",
+        "cover": "featured.png",
+        "mood": "sad",
+        "duration": 294
+    }
+]

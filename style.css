@@ -2141,16 +2141,10 @@ box-shadow: 0 0 15px var(--glow-color);
     color: #62aaff;
     border-color: #62aaff;
 }
-.song-card.mood-hidden {
-    display: none !important;
-}
-/* FIX: MOOD FILTER VISIBILITY */
+
+/* MOOD FILTER VISIBILITY */
 
 .song-card.mood-hidden {
-    display: none !important;
-}
-
-.song-card.extra-track.tracks-visible.mood-hidden {
     display: none !important;
 }
 /* COLD HEART - REACTIVE BACKGROUND */
@@ -3250,3 +3244,80 @@ body.power-mode button {
 }
 
 
+
+
+/* COLD HEART - DYNAMIC TRACK CARD LAYOUT */
+#songContainer {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+#songContainer .song-card {
+    height: auto;
+    min-height: 410px;
+}
+
+#songContainer .track-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    width: 100%;
+    margin-top: auto;
+}
+
+#songContainer .track-actions .bookmark-btn,
+#songContainer .track-actions .playlist-add-btn {
+    width: 38px;
+    height: 36px;
+    margin: 0;
+}
+
+#songContainer .track-actions .play-btn,
+#songContainer .track-actions .download-btn {
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 11px;
+}
+
+#songContainer .extra-track.tracks-visible {
+    display: flex !important;
+}
+
+#songContainer .extra-track {
+    display: none !important;
+}
+
+#songContainer .extra-track.tracks-visible.mood-hidden {
+    display: none !important;
+}
+/* COLD HEART - TRACK ACTIONS 2x2 */
+
+.track-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 15px;
+    align-items: stretch;
+}
+
+.track-actions button,
+.track-actions a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 8px 5px;
+    border-radius: 9px;
+    text-align: center;
+}
