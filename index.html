@@ -326,12 +326,18 @@
         <span class="music-note second">🎵</span>
     </div>
 
-    <!-- NAVIGATION -->
+   
+<!-- NAVIGATION -->
 
-   <nav>
-     <a href="#" id="settingsBtn"
+<nav>
+    <a href="#" id="settingsBtn"
        data-fa="تنظیمات ⚙️"
        data-en="SETTINGS ⚙️">SETTINGS ⚙️</a>
+
+    <a href="#" id="coldAiBtn"
+       data-fa="هوش مصنوعی 🤖"
+       data-en="COLD AI 🤖">COLD AI 🤖</a>
+
     <a href="#" data-fa="خانه" data-en="HOME">HOME</a>
 
     <a href="#music" data-fa="موسیقی" data-en="MUSIC">MUSIC</a>
@@ -340,6 +346,38 @@
 
     <a href="#contact" data-fa="تماس" data-en="CONTACT">CONTACT</a>
 </nav>
+
+<!-- COLD AI CHAT -->
+
+<div id="coldAiPage" class="cold-ai-page">
+
+    <div class="cold-ai-header">
+        <div>
+            <h2>COLD AI 🤖</h2>
+            <p>YOUR PERSONAL AI ASSISTANT</p>
+        </div>
+
+        <button id="closeColdAi">✕</button>
+    </div>
+
+    <div id="coldAiMessages" class="cold-ai-messages">
+        <div class="ai-message">
+            Hello! I'm COLD AI. How can I help you?
+        </div>
+    </div>
+
+    <div class="cold-ai-input-box">
+        <input
+            type="text"
+            id="coldAiInput"
+            placeholder="Ask COLD AI anything..."
+            autocomplete="off">
+
+        <button id="coldAiSend">➤</button>
+    </div>
+
+</div>
+
 <!-- SETTINGS PAGE -->
 
 <div id="settingsPage" class="settings-page">
@@ -3520,5 +3558,718 @@ loadTracksFromJson();
         <p>CREATED BY</p>
         <h3 class="creator-name">𝐀𝐥𝐢 𝐄𝐫𝐟𝐚𝐧𝐢𝐚𝐧</h3>
     </footer>
+
+<script>
+
+// COLD AI PAGE NAVIGATION
+
+const coldAiBtn = document.getElementById("coldAiBtn");
+const coldAiPage = document.getElementById("coldAiPage");
+const closeColdAi = document.getElementById("closeColdAi");
+
+coldAiBtn.addEventListener("click", function(e) {
+    e.preventDefault();
+
+    document.querySelectorAll("body > *").forEach(function(element) {
+        if (element.id !== "coldAiPage") {
+            element.dataset.coldAiHidden = "true";
+            element.style.display = "none";
+        }
+    });
+
+    coldAiPage.style.display = "flex";
+});
+
+closeColdAi.addEventListener("click", function() {
+
+    document.querySelectorAll('[data-cold-ai-hidden="true"]').forEach(function(element) {
+        element.style.removeProperty("display");
+        delete element.dataset.coldAiHidden;
+    });
+
+    coldAiPage.style.display = "none";
+});
+// COLD AI CHAT SYSTEM
+
+const coldAiInput = document.getElementById("coldAiInput");
+const coldAiSend = document.getElementById("coldAiSend");
+const coldAiMessages = document.getElementById("coldAiMessages");
+
+let stopColdBeatbox = null;
+
+
+
+function sendColdAiMessage() {
+
+    const message = coldAiInput.value.trim();
+
+    if (message === "") return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "user-message";
+    userMessage.textContent = message;
+
+    coldAiMessages.appendChild(userMessage);
+
+    coldAiInput.value = "";
+
+    const aiMessage = document.createElement("div");
+    aiMessage.className = "ai-message";
+
+    if (/بیت.?باکس|beatbox|beat box/i.test(message)) {
+const thisBeatPattern = generateSmartBeat(message);
+        aiMessage.textContent =
+            "🎤 بیت COLD HEART آماده است!";
+
+        // PLAY / STOP BUTTON
+        const playButton = document.createElement("button");
+        playButton.textContent = "▶ PLAY BEATBOX";
+playButton.classList.add("cold-beatbox-play");
+playButton.addEventListener("click", function() {
+
+    if (stopColdBeatbox) {
+        stopColdBeatbox();
+        stopColdBeatbox = null;
+
+        document.querySelectorAll(".cold-beatbox-play")
+            .forEach(button => {
+                button.textContent = "▶ PLAY BEATBOX";
+            });
+
+        return;
+    }
+
+            try {
+                currentBeatPattern = thisBeatPattern;
+stopColdBeatbox = createBeatbox();
+                playButton.textContent = "■ STOP BEATBOX";
+            } catch (error) {
+                aiMessage.append(" خطا در پخش صدا.");
+                console.error(error);
+            }
+
+        });
+
+        // DOWNLOAD BUTTON
+        const downloadButton = document.createElement("button");
+        downloadButton.textContent = "⬇ DOWNLOAD WAV";
+
+        downloadButton.addEventListener("click", async function() {
+
+            downloadButton.disabled = true;
+            downloadButton.textContent = "CREATING WAV...";
+
+            try {
+                currentBeatPattern = thisBeatPattern;
+await downloadColdBeatbox();
+                downloadButton.textContent = "✓ DOWNLOADED";
+            } catch (error) {
+                downloadButton.textContent = "DOWNLOAD FAILED";
+                console.error(error);
+            }
+
+            setTimeout(function() {
+                downloadButton.disabled = false;
+                downloadButton.textContent = "⬇ DOWNLOAD WAV";
+            }, 2500);
+
+        });
+
+        aiMessage.appendChild(playButton);
+        aiMessage.appendChild(downloadButton);
+
+    } else {
+
+        aiMessage.textContent = getColdAiAnswer(message);
+
+    }
+
+    coldAiMessages.appendChild(aiMessage);
+
+    coldAiMessages.scrollTop = coldAiMessages.scrollHeight;
+}
+
+// COLD AI BEATBOX ENGINE
+
+let beatboxAudio = null;
+// COLD AI SMART BEAT ENGINE
+
+let currentBeatPattern = null;
+
+
+function generateSmartBeat(text = "") {
+
+    const styles = {
+        trap: [130, 140, 150],
+        drill: [138, 145, 152],
+        boomBap: [85, 90, 95],
+        dark: [100, 110, 120],
+        fast: [155, 165, 175],
+        oldSchool: [88, 96, 102],
+        melodic: [105, 115, 125],
+        lofi: [75, 82, 90],
+        hiphop: [95, 105, 115],
+        experimental: [120, 135, 150]
+    };
+
+    const patterns = [
+        ["kick","hat","snare","hat","kick","hat","snare","hat"],
+        ["kick","hat","hat","snare","kick","hat","snare","hat"],
+        ["kick","snare","hat","kick","hat","snare","hat","kick"],
+        ["kick","hat","kick","snare","hat","kick","snare","hat"],
+        ["kick","hat","snare","kick","hat","hat","snare","hat"],
+        ["kick","hat","hat","kick","snare","hat","kick","hat"],
+        ["kick","snare","kick","hat","snare","hat","kick","hat"],
+        ["kick","hat","snare","hat","hat","kick","snare","hat"],
+        ["kick","hat","kick","hat","snare","hat","snare","hat"],
+        ["kick","hat","hat","hat","snare","hat","kick","snare"]
+    ];
+
+    const styleNames = Object.keys(styles);
+
+    const style = styleNames[
+        Math.floor(Math.random() * styleNames.length)
+    ];
+
+    const bpmList = styles[style];
+
+    const bpm = bpmList[
+        Math.floor(Math.random() * bpmList.length)
+    ];
+
+    const pattern = [
+        ...patterns[Math.floor(Math.random() * patterns.length)]
+    ];
+
+    // Random rhythm variations
+    for (let i = 0; i < pattern.length; i++) {
+
+        if (Math.random() < 0.25) {
+            pattern[i] = "hat";
+        }
+
+        if (Math.random() < 0.12) {
+            pattern[i] = "kick";
+        }
+
+        if (Math.random() < 0.10) {
+            pattern[i] = "snare";
+        }
+    }
+
+    const words = text.trim().split(/\s+/).filter(Boolean);
+
+    if (words.length > 8) {
+        pattern[3] = "hat";
+        pattern[7] = "kick";
+    }
+
+   const result = {
+    style: style,
+    bpm: bpm,
+    pattern: pattern,
+    text: text,
+
+    soundProfile: {
+        kickType: Math.random() < 0.5 ? "sine" : "triangle",
+        kickPitch: 90 + Math.random() * 70,
+        snareVolume: 0.35 + Math.random() * 0.4,
+        hatVolume: 0.06 + Math.random() * 0.12,
+        snareFilter: 1200 + Math.random() * 1800,
+        hatFilter: 6500 + Math.random() * 3000
+    }
+};
+
+    currentBeatPattern = result;
+
+    return result;
+}
+
+
+
+function createBeatbox() {
+
+    const plan = currentBeatPattern || generateSmartBeat();
+if (stopColdBeatbox) {
+    stopColdBeatbox();
+    stopColdBeatbox = null;
+
+    document.querySelectorAll(".cold-beatbox-play")
+        .forEach(button => {
+            button.textContent = "▶ PLAY BEATBOX";
+        });
+
+    return;
+}
+    const audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+    )();
+
+    audioContext.resume();
+
+    const bpm = plan.bpm;
+    const beatDuration = 60 / bpm;
+
+    const sound = plan.soundProfile;
+
+const kickType = sound.kickType;
+const kickPitch = sound.kickPitch;
+const snareVolume = sound.snareVolume;
+const hatVolume = sound.hatVolume;
+const snareFilter = sound.snareFilter;
+const hatFilter = sound.hatFilter;
+
+    function playKick(time) {
+
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = kickType;
+
+        osc.frequency.setValueAtTime(kickPitch, time);
+        osc.frequency.exponentialRampToValueAtTime(
+            35 + Math.random() * 15,
+            time + 0.13
+        );
+
+        gain.gain.setValueAtTime(0.75, time);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            time + 0.18
+        );
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start(time);
+        osc.stop(time + 0.18);
+    }
+
+    function playSnare(time) {
+
+        const length = Math.floor(
+            audioContext.sampleRate * 0.15
+        );
+
+        const buffer = audioContext.createBuffer(
+            1, length, audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+
+        noise.buffer = buffer;
+
+        filter.type = "highpass";
+        filter.frequency.value = snareFilter;
+
+        gain.gain.setValueAtTime(snareVolume, time);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            time + 0.15
+        );
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioContext.destination);
+
+        noise.start(time);
+    }
+
+    function playHat(time) {
+
+        const length = Math.floor(
+            audioContext.sampleRate * 0.045
+        );
+
+        const buffer = audioContext.createBuffer(
+            1, length, audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+
+        noise.buffer = buffer;
+
+        filter.type = "highpass";
+        filter.frequency.value = hatFilter;
+
+        gain.gain.value = hatVolume;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioContext.destination);
+
+        noise.start(time);
+    }
+
+    let step = 0;
+    let nextTime = audioContext.currentTime + 0.1;
+
+    function scheduleBeat() {
+
+        while (
+            nextTime < audioContext.currentTime + 0.1
+        ) {
+
+            const sound = plan.pattern[step];
+
+            if (sound === "kick") playKick(nextTime);
+            if (sound === "snare") playSnare(nextTime);
+            if (sound === "hat") playHat(nextTime);
+
+            nextTime += beatDuration / 2;
+
+            step = (step + 1) % plan.pattern.length;
+        }
+    }
+
+    beatboxAudio = audioContext;
+
+    const timer = setInterval(scheduleBeat, 25);
+
+    return function stopBeatbox() {
+        clearInterval(timer);
+        audioContext.close();
+        beatboxAudio = null;
+    };
+}
+
+// COLD AI WAV DOWNLOAD ENGINE
+async function downloadColdBeatbox() {
+
+    const plan = currentBeatPattern || generateSmartBeat();
+
+    const sampleRate = 44100;
+    const duration = 30;
+    const bpm = plan.bpm;
+    const beatDuration = 60 / bpm;
+const sound = plan.soundProfile;
+
+const kickType = sound.kickType;
+const kickPitch = sound.kickPitch;
+const snareVolume = sound.snareVolume;
+const hatVolume = sound.hatVolume;
+const snareFilter = sound.snareFilter;
+const hatFilter = sound.hatFilter;
+    const offline = new OfflineAudioContext(
+        1,
+        sampleRate * duration,
+        sampleRate
+    );
+
+    function kick(time) {
+        const osc = offline.createOscillator();
+        const gain = offline.createGain();
+
+    osc.type = kickType;
+osc.frequency.setValueAtTime(kickPitch, time);
+osc.frequency.exponentialRampToValueAtTime(35, time + 0.13);
+        gain.gain.setValueAtTime(0.8, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+
+        osc.connect(gain);
+        gain.connect(offline.destination);
+
+        osc.start(time);
+        osc.stop(time + 0.15);
+    }
+
+    function noiseSound(time, type) {
+
+        const length = Math.floor(
+            sampleRate * (type === "snare" ? 0.12 : 0.04)
+        );
+
+        const buffer = offline.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = offline.createBufferSource();
+        const filter = offline.createBiquadFilter();
+        const gain = offline.createGain();
+
+        noise.buffer = buffer;
+
+        if (type === "hat") {
+            filter.type = "highpass";
+            filter.frequency.value = hatFilter;
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.gain.value = hatVolume;
+        } else {
+    filter.type = "highpass";
+    filter.frequency.value = snareFilter;
+
+    noise.connect(filter);
+    filter.connect(gain);
+
+    gain.gain.setValueAtTime(snareVolume, time);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        time + 0.15
+    );
+}
+
+        gain.connect(offline.destination);
+        noise.start(time);
+    }
+
+    let step = 0;
+
+    for (
+        let time = 0;
+        time < duration;
+        time += beatDuration / 2
+    ) {
+
+        const sound = plan.pattern[step];
+
+        if (sound === "kick") kick(time);
+        if (sound === "snare") noiseSound(time, "snare");
+        if (sound === "hat") noiseSound(time, "hat");
+
+        step = (step + 1) % plan.pattern.length;
+    }
+
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    function writeString(offset, string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+
+    for (let i = 0; i < samples.length; i++) {
+
+        const sample = Math.max(-1, Math.min(1, samples[i]));
+
+        view.setInt16(
+            44 + i * 2,
+            sample < 0 ? sample * 32768 : sample * 32767,
+            true
+        );
+    }
+
+    const blob = new Blob([buffer], { type: "audio/wav" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "COLD-HEART-BEATBOX.wav";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function getColdAiAnswer(message) {
+
+    const text = message.toLowerCase().trim();
+
+    // GREETINGS
+    if (/سلام|درود|hello|hi\b/.test(text)) {
+        return `سلام! 💙
+من COLD AI هستم؛ دستیار اختصاصی دنیای COLD HEART.
+
+می‌تونیم درباره موسیقی، رپ، نوشتن متن، برنامه‌نویسی و موضوعات مختلف صحبت کنیم.
+
+امروز دوست داری درباره چی صحبت کنیم؟ 🤖`;
+    }
+
+    // COLD HEART
+    if (/cold heart|قلب سرد/.test(text)) {
+        return `COLD HEART فقط یک سایت موسیقی نیست؛ یک فضای متفاوت برای تجربه موسیقیه. 🎧
+
+هدف این پروژه ایجاد محیطی با طراحی تاریک، نورهای نئونی و فضایی اختصاصی برای شنیدن موسیقیه.
+
+امکاناتش شامل:
+• پخش موسیقی
+• جست‌وجوی آهنگ‌ها
+• دسته‌بندی بر اساس حال‌وهوا
+• نمایش متن ترانه
+• تنظیمات ظاهری
+• دستیار COLD AI
+
+شعار پروژه:
+NOT JUST MUSIC. IT'S A FEELING. 💙`;
+    }
+
+    // MUSIC
+    if (/موسیقی|آهنگ|music|song/.test(text)) {
+        return `موسیقی یکی از راه‌های بیان احساسات، افکار و تجربه‌های انسانه. 🎵
+
+سبک‌های مختلف موسیقی هرکدوم ویژگی‌های خاص خودشون رو دارن:
+
+• رپ: تمرکز بر کلمات، ریتم و قافیه
+• هیپ‌هاپ: فرهنگ و سبک هنری گسترده‌ای که رپ بخشی از اونه
+• پاپ: معمولاً ملودی‌های ساده و به‌یادماندنی
+• راک: استفاده برجسته از سازهای الکتریکی
+• موسیقی احساسی: تمرکز بر انتقال حس و فضای عاطفی
+
+کدوم سبک رو بیشتر دوست داری؟`;
+    }
+
+    // RAP
+    if (/رپ|rap|هیپ.?هاپ|hip.?hop/.test(text)) {
+        return `رپ یکی از سبک‌های موسیقیه که در اون هنرمند با استفاده از ریتم، قافیه و بازی با کلمات، افکار و داستان‌های خودش رو بیان می‌کنه. 🔥
+
+چند عنصر مهم در رپ:
+
+۱. فلو (Flow):
+نحوه اجرای کلمات روی ضرب موسیقی.
+
+۲. قافیه (Rhyme):
+هماهنگی آوایی بین کلمات.
+
+۳. پانچ‌لاین (Punchline):
+یک جمله تأثیرگذار یا هوشمندانه.
+
+۴. بیت (Beat):
+موسیقی و ریتمی که رپر روی اون اجرا می‌کنه.
+
+۵. محتوا:
+پیام و داستانی که هنرمند می‌خواد منتقل کنه.
+
+رپ فقط سرعت خوندن نیست؛ ترکیبی از خلاقیت، بیان و مهارت در نوشتنه. 🎤`;
+    }
+
+    // WRITING
+    if (/تکست|ترانه|شعر|قافیه|نوشتن/.test(text)) {
+        return `برای نوشتن یک متن رپ قوی، بهتره از یک ایده مشخص شروع کنی. ✍️
+
+چند نکته کاربردی:
+
+• موضوع اصلی رو مشخص کن.
+• از کلمات و تصاویر قابل تصور استفاده کن.
+• قافیه‌ها رو طبیعی انتخاب کن.
+• به ارتباط معنایی جمله‌ها توجه کن.
+• فلو و ریتم رو هنگام نوشتن در نظر بگیر.
+
+مثلاً می‌تونی اول یک موضوع مثل امید، دوستی، خاطره یا تجربه‌های زندگی انتخاب کنی و بعد چند خط درباره‌اش بنویسی.
+
+اگر متنت رو بفرستی، می‌تونم در بهتر کردن قافیه و ساختارش کمکت کنم.`;
+    }
+
+    // PROGRAMMING
+    if (/کدنویسی|برنامه.?نویسی|javascript|html|css|کد/.test(text)) {
+        return `برنامه‌نویسی یعنی نوشتن دستورهایی که کامپیوتر اون‌ها رو اجرا می‌کنه. 💻
+
+در ساخت سایت COLD HEART سه فناوری مهم داریم:
+
+۱. HTML:
+ساختار و محتوای صفحه رو مشخص می‌کنه.
+
+۲. CSS:
+ظاهر سایت، رنگ‌ها، اندازه‌ها و انیمیشن‌ها رو کنترل می‌کنه.
+
+۳. JavaScript:
+رفتارهای سایت مثل پخش آهنگ، جست‌وجو و تعامل با کاربر رو مدیریت می‌کنه.
+
+مثلاً دکمه ارسال COLD AI با JavaScript به تابع ارسال پیام متصل شده.
+
+اگر کدی داری، بفرست تا مرحله‌به‌مرحله بررسیش کنیم.`;
+    }
+
+    // WEBSITE
+    if (/سایت|وب.?سایت|website/.test(text)) {
+        return `یک وب‌سایت از چند بخش اصلی تشکیل می‌شه:
+
+• HTML برای ساختار
+• CSS برای طراحی
+• JavaScript برای عملکرد
+• سرور برای پردازش درخواست‌ها
+• پایگاه داده برای ذخیره اطلاعات
+
+COLD HEART هم با ترکیب این فناوری‌ها ساخته شده.
+
+می‌تونیم درباره طراحی، امکانات، سرعت، رفع خطا یا توسعه سایت صحبت کنیم.`;
+    }
+
+    // HELP
+    if (/کمک|راهنما|help/.test(text)) {
+        return `حتماً! 💙 من می‌تونم در این موضوعات کمکت کنم:
+
+🎧 موسیقی و شناخت سبک‌ها
+🎤 نوشتن و ویرایش متن رپ
+💻 HTML، CSS و JavaScript
+🌐 طراحی و توسعه وب‌سایت
+🤖 امکانات و ایده‌های COLD HEART
+📚 توضیح موضوعات آموزشی
+
+سؤالت رو واضح بنویس تا تا جای ممکن دقیق و مرحله‌به‌مرحله راهنماییت کنم.`;
+    }
+
+    // THANKS
+    if (/ممنون|مرسی|تشکر|thanks/.test(text)) {
+        return `خواهش می‌کنم! 💙
+خوشحالم که تونستم کمکت کنم.
+هر سؤال دیگه‌ای داشتی، بپرس.`;
+    }
+
+    // GOODBYE
+    if (/خداحافظ|فعلا|بای|bye/.test(text)) {
+        return `فعلاً! 💙
+ممنون که از COLD AI استفاده کردی.
+دوباره به دنیای COLD HEART سر بزن! 🎧`;
+    }
+
+    // DEFAULT
+    return `پیامت رو دریافت کردم. 🤖
+
+برای اینکه بهتر راهنماییت کنم، کمی بیشتر درباره موضوع توضیح بده.
+
+می‌تونی سؤالت رو در چند جمله بنویسی یا بگی دقیقاً دنبال چه اطلاعاتی هستی.
+
+من در نسخه فعلی بیشتر درباره موسیقی، رپ، برنامه‌نویسی و COLD HEART پاسخ‌های از پیش تعریف‌شده دارم؛ هنوز مثل ChatGPT توانایی درک و پاسخ‌گویی آزاد به همه موضوعات رو ندارم. 💙`;
+}
+
+// COLD AI SEND BUTTON
+
+coldAiSend.addEventListener("click", sendColdAiMessage);
+
+coldAiInput.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        sendColdAiMessage();
+    }
+});
+</script>
+
 </body>
 </html>
