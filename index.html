@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>COLD HEART | Rap Music, Lyrics & Discover New Tracks</title>
+   <title>COLD HEART | Persian Rap Music, آهنگ رپ فارسی و متن آهنگ</title>
 
-<meta name="description" content="COLD HEART — Discover rap music, explore tracks, enjoy lyrics and experience music in a different way. NOT JUST MUSIC. IT'S A FEELING.">
+<meta name="description" content="COLD HEART — Discover Persian rap music, new tracks and lyrics. کشف موسیقی رپ فارسی، آهنگ‌های جدید و متن آهنگ در کالد هارت. NOT JUST MUSIC. IT'S A FEELING.">
 
+<meta name="language" content="Persian, English">
+<meta name="keywords" content="COLD HEART, قلب سرد, رپ فارسی, موسیقی رپ, آهنگ رپ, متن آهنگ, Persian Rap, Rap Music, Hip Hop, Lyrics, New Tracks">
+<meta name="robots" content="index, follow">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="COLD HEART | Rap Music, Lyrics & Discover New Tracks">
@@ -466,12 +469,12 @@
 
     <!-- HOME -->
 
-    <h1>COLD HEART</h1>
+    <h1>COLD HEART | Persian Rap Music</h1>
 
-    <p data-fa="فقط موسیقی نیست؛ یک احساس است."
-       data-en="NOT JUST MUSIC. IT'S A FEELING.">
-        NOT JUST MUSIC. IT'S A FEELING.
-    </p>
+    <p data-fa="کالد هارت؛ دنیایی از موسیقی رپ فارسی، آهنگ‌های جدید و متن ترانه‌ها. فقط موسیقی نیست؛ یک احساس است."
+   data-en="COLD HEART is a world of Persian rap music, new tracks and lyrics. NOT JUST MUSIC. IT'S A FEELING.">
+    NOT JUST MUSIC. IT'S A FEELING.
+</p>
 
     <a href="#music"
        class="explore-btn"
@@ -501,10 +504,10 @@
             LATEST RELEASES
         </h2>
 
-        <p data-fa="موسیقی جدید، حس جدید"
-           data-en="NEW MUSIC. NEW FEELING.">
-            NEW MUSIC. NEW FEELING.
-        </p>
+        <p data-fa="جدیدترین آهنگ‌های رپ فارسی، هیپ‌هاپ و موسیقی مستقل را در COLD HEART کشف کن."
+   data-en="Discover the latest Persian rap, hip-hop and independent music on COLD HEART.">
+    NEW MUSIC. NEW FEELING.
+</p>
 
         <!-- PROFESSIONAL PLAYER -->
 
@@ -617,10 +620,10 @@
 
         <h2 data-fa="گالری" data-en="GALLERY">GALLERY</h2>
 
-        <p data-fa="دنیای COLD HEART"
-           data-en="THE WORLD OF COLD HEART">
-            THE WORLD OF COLD HEART
-        </p>
+        <p data-fa="تصاویر، آثار هنری و فضای بصری دنیای COLD HEART."
+   data-en="Explore the artwork, visuals and creative world of COLD HEART.">
+    THE WORLD OF COLD HEART
+</p>
 
         <div class="gallery-container">
 
@@ -664,10 +667,10 @@
 
         <h2 data-fa="تماس با ما" data-en="CONTACT">CONTACT</h2>
 
-        <p data-fa="با COLD HEART در ارتباط باشید"
-           data-en="GET IN TOUCH WITH COLD HEART">
-            GET IN TOUCH WITH COLD HEART
-        </p>
+       <p data-fa="برای ارتباط، پیشنهاد همکاری، ارسال بازخورد یا صحبت درباره موسیقی با COLD HEART در تماس باشید."
+   data-en="Contact COLD HEART for collaborations, feedback, music ideas and other inquiries.">
+    GET IN TOUCH WITH COLD HEART
+</p>
 
         <form class="contact-form" id="contactForm">
 
@@ -3545,9 +3548,7 @@ const savedSiteLanguage = localStorage.getItem("coldHeartLanguage");
 if (savedSiteLanguage === "fa" || savedSiteLanguage === "en") {
     applySiteLanguage(savedSiteLanguage);
 } else {
-    document.documentElement.lang = "fa";
-    document.documentElement.dir = "rtl";
-    document.body.dir = "rtl";
+    applySiteLanguage("fa");
 }
 
 loadTracksFromJson();
